@@ -1,0 +1,3 @@
+# Bloqueia acesso via web
+# Apenas scripts PHP locais podem executar
+Deny from all
