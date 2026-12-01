@@ -251,17 +251,23 @@ export default function EntreamigosJogoPage() {
 
             {selectedNumbers.length > 0 ? (
               <div className="rounded-2xl border border-slate-200 bg-white p-4">
-                <p className="mb-3 text-sm font-medium text-slate-700">Escolhidas:</p>
+                <p className="text-sm font-medium text-slate-700">Escolhidas:</p>
+                <p className="mb-3 text-sm text-slate-600">Clique em uma dezena abaixo para retirar só ela.</p>
                 <div className="flex flex-wrap gap-2">
                   {selectedNumbers.map((item) => (
                     <span key={item.dezena} className="flex items-center gap-1">
                       {Array.from({ length: item.quantidade }, (_, index) => (
-                        <span
+                        <button
                           key={`${item.dezena}-dot-${index}`}
-                          className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-400 text-[10px] font-bold text-slate-950"
+                          type="button"
+                          onClick={() => removerDezena(item.dezena)}
+                          aria-label={`Remover uma ocorrência de ${item.dezena}, seleção ${index + 1} de ${item.quantidade}`}
+                          title={`Remover uma ocorrência de ${item.dezena}`}
+                          className="flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full bg-amber-400 px-2 text-xs font-bold text-slate-950 hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
                         >
                           {item.dezena}
-                        </span>
+                          <X className="h-3 w-3" aria-hidden="true" />
+                        </button>
                       ))}
                     </span>
                   ))}
