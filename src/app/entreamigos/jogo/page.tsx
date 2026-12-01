@@ -84,7 +84,9 @@ export default function EntreamigosJogoPage() {
 
   const adicionarDezena = (dezena: string) => {
     if (!activeGame) return;
-    updateActiveGame((game) => ({ ...game, dezenas: [...game.dezenas, dezena] }));
+    updateActiveGame((game) =>
+      game.dezenas.length >= 10 ? game : { ...game, dezenas: [...game.dezenas, dezena] }
+    );
   };
 
   const removerDezena = (dezena: string) => {
@@ -125,6 +127,14 @@ export default function EntreamigosJogoPage() {
 
   const exportarImagem = async () => {
     if (!activeGame) return;
+    const jogoIncompleto = games.find((game) => game.dezenas.length > 0 && game.dezenas.length !== 10);
+    if (jogoIncompleto || jogo.length !== 10) {
+      const quantidade = (jogoIncompleto ?? activeGame).dezenas.length;
+      alert(quantidade < 10
+        ? `${quantidade === 9 ? 'Falta 1 dezena' : `Faltam ${10 - quantidade} dezenas`}. Cada jogo deve ter exatamente 10 dezenas.`
+        : 'Remova as dezenas excedentes. Cada jogo deve ter exatamente 10 dezenas.');
+      return;
+    }
 
     try {
       setExportando(true);
@@ -134,7 +144,6 @@ export default function EntreamigosJogoPage() {
         await exportAllEntreamigosGamesImage(jogosComDezenas, playerName.trim(), extraFiles);
         return;
       }
-      if (jogo.length === 0) return;
       await exportEntreamigosGameImage(jogo, playerName.trim(), extraFiles);
     } catch {
       alert('Não foi possível exportar a imagem do jogo.');
@@ -195,13 +204,27 @@ export default function EntreamigosJogoPage() {
               <Button variant="outline" size="icon" onClick={limparJogo} aria-label="Limpar jogo">
                 <Eraser className="h-4 w-4" />
               </Button>
-              <Button size="sm" onClick={() => router.push('/entreamigos/conferir')}>
+              <Button
+                size="sm"
+                disabled={jogo.length !== 10}
+                onClick={() => {
+                  if (jogo.length === 10) router.push('/entreamigos/conferir');
+                }}
+              >
                 Conferir
               </Button>
             </div>
             <div className="space-y-1">
               <CardTitle>Selecione Suas Dezenas</CardTitle>
               <CardDescription>Escolha 10 dezenas (repetidas ou não).</CardDescription>
+              <p className="text-sm text-slate-700" role="status">
+                {jogo.length}/10 selecionadas.{' '}
+                {jogo.length < 10
+                  ? jogo.length === 9 ? 'Falta 1 dezena.' : `Faltam ${10 - jogo.length} dezenas.`
+                  : jogo.length === 10
+                    ? 'Jogo completo. Remova uma dezena para escolher outra.'
+                    : `Remova ${jogo.length - 10} dezenas excedentes.`}
+              </p>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -242,6 +265,7 @@ export default function EntreamigosJogoPage() {
                     key={dezena}
                     number={dezena}
                     count={selectionCounts.get(dezena) ?? 0}
+                    disabled={jogo.length >= 10}
                     onClick={() => adicionarDezena(dezena)}
                     onDecrement={() => removerDezena(dezena)}
                   />

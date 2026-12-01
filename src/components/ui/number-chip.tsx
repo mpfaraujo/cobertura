@@ -3,11 +3,12 @@ import { cn } from '@/lib/utils';
 interface NumberChipProps {
   number: string;
   count?: number;
+  disabled?: boolean;
   onClick: () => void;
   onDecrement?: () => void;
 }
 
-export function NumberChip({ number, count = 0, onClick, onDecrement }: NumberChipProps) {
+export function NumberChip({ number, count = 0, disabled = false, onClick, onDecrement }: NumberChipProps) {
   const toneClass =
     count === 0
       ? 'border-slate-300 bg-white text-slate-700 hover:border-slate-400'
@@ -24,13 +25,14 @@ export function NumberChip({ number, count = 0, onClick, onDecrement }: NumberCh
       <button
         type="button"
         onClick={onClick}
+        disabled={disabled}
         onContextMenu={(event) => {
           if (!onDecrement) return;
           event.preventDefault();
           onDecrement();
         }}
         className={cn(
-          'relative flex h-[26px] w-[26px] items-center justify-center rounded-full border text-[10px] font-semibold transition-all active:scale-95',
+          'relative flex h-[26px] w-[26px] items-center justify-center rounded-full border text-[10px] font-semibold transition-all active:scale-95 disabled:cursor-not-allowed',
           toneClass
         )}
         title={count > 0 ? `${number} selecionada ${count}x` : `Selecionar ${number}`}

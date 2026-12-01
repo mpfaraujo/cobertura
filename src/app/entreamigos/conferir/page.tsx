@@ -73,9 +73,13 @@ export default function EntreamigosConferirPage() {
     const games = loadEntreamigosGames();
     const activeId = loadActiveEntreamigosGameId();
     const game = games.find((item) => item.id === activeId) ?? games[0] ?? null;
+    if (!game || game.dezenas.length !== 10) {
+      router.replace('/entreamigos/jogo');
+      return;
+    }
     setActiveGame(game);
     setPlayerName(loadEntreamigosPlayerName());
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     const load = async () => {
@@ -107,8 +111,8 @@ export default function EntreamigosConferirPage() {
         );
 
         setDias(responses);
-      } catch (err: any) {
-        setError(err.message || 'Erro ao carregar dezenas da semana');
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : 'Erro ao carregar dezenas da semana');
       } finally {
         setLoading(false);
       }
